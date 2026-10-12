@@ -1,0 +1,3 @@
+C:/Users/Tomas/source/repos/PC1T_Projekt_Elektronicky_index/Elekronicky_Index/out/build/x64-debug/CMakeFiles/Elekronicky_Index.dir
+C:/Users/Tomas/source/repos/PC1T_Projekt_Elektronicky_index/Elekronicky_Index/out/build/x64-debug/CMakeFiles/edit_cache.dir
+C:/Users/Tomas/source/repos/PC1T_Projekt_Elektronicky_index/Elekronicky_Index/out/build/x64-debug/CMakeFiles/rebuild_cache.dir
