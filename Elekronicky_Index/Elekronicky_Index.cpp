@@ -33,42 +33,35 @@ bool Prihlaseni()
 	}
 }
 
-int VypocetZnamky(int PocetBodu)
+char VypocetZnamky(int PocetBodu)
 {
 	if (PocetBodu <= 49)
-	{
-		printf("F");
-	}
+		return 'F';
 	else if (PocetBodu <= 59)
-	{
-		printf("E");
-	}
+		return 'E';
 	else if (PocetBodu <= 69)
-	{
-		printf("D");
-	}
+		return 'D';
 	else if (PocetBodu <= 79)
-	{
-		printf("C");
-	}
+		return 'C';
 	else if (PocetBodu <= 89)
-	{
-		printf("B");
-	}
+		return 'B';
 	else if (PocetBodu <= 100)
-	{
-		printf("A");
-	}
-	return 0;
+		return 'A';
+
 }
 
 int VyberPredmetu()
 {
-	printf("Vyber Predmetu\n");
+	printf("\n---Vyber Predmetu---\n");
 	// nacteni souboru s predmety
 	FILE* souborPredmety;
 
-	souborPredmety = fopen("./Databaze/predmety.txt", "r");
+	souborPredmety = fopen("./Databaze/Databaze.txt", "r");
+	if (souborPredmety == NULL)
+	{
+		printf("Soubor se nepodarilo otevrit\n");
+		return -1;
+	}
 	
 	char radek[100];
 	int cislo = 1;
