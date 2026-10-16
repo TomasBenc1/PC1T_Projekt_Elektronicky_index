@@ -23,7 +23,7 @@ bool Prihlaseni()
 	scanf_s("%s", &Password ,50);
 
 	// Porovnani jestli je heslo a jmeno spravne
-	if (strcmp(UserName, "jeff") == 0 && strcmp(Password ,"tajneheslo") == 0)
+	if (strcmp(UserName, "jeff") == 0 && strcmp(Password ,"tajneheslo") == 0) // TODO : nacitani z  userPasswords.txt
 	{
 		return true; 
 	}
@@ -56,7 +56,7 @@ int VyberPredmetu()
 	// nacteni souboru s predmety
 	FILE* souborPredmety;
 
-	souborPredmety = fopen("./Databaze/Databaze.txt", "r");
+	souborPredmety = fopen("./Databaze/Predmety.txt", "r");
 	if (souborPredmety == NULL)
 	{
 		printf("Soubor se nepodarilo otevrit\n");

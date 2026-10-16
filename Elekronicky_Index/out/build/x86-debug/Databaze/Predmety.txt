@@ -1,0 +1,4 @@
+ASI;Analyza signalu a soustav	
+ANA;Analogova technika
+PC1T;Pocitace a programovani 1
+MVA;Mereni v elektronice
