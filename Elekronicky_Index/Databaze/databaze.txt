@@ -1,0 +1,24 @@
+[PREDMETY]
+ASI;Analyza signalu a soustav
+ANA;Analogova technika
+PC1T;Pocitace a programovani 1
+MVA;Mereni v elektronice
+MA1;Matematika 1
+FYZ1;Fyzika 1
+[BODY]
+ASI;251001;Martin Dvorak;18.5;24.0;42.0
+PC1T;251001;Martin Dvorak;15.0;18.0;35.0
+MA1;251001;Martin Dvorak;10.0;12.0;20.0
+ANA;251002;Klara Vesela;20.0;28.5;48.0
+MVA;251002;Klara Vesela;19.0;25.0;45.0
+FYZ1;251002;Klara Vesela;18.0;22.0;36.0
+ASI;251003;Jan Novak;14.0;16.0;25.0
+PC1T;251003;Jan Novak;20.0;29.0;47.0
+BMA1;251003;Jan Novak;12.0;15.0;21.0
+MVA;251004;Tereza Cerna;17.5;21.0;38.0
+ANA;251004;Tereza Cerna;16.0;19.5;32.0
+ASI;251005;Tomas Prochazka;19.0;27.0;46.5
+ANA;251005;Tomas Prochazka;18.0;23.0;41.0
+FYZ1;251005;Tomas Prochazka;13.0;14.0;26.0
+PC1T;251006;Lucie Kucerova;16.5;22.0;35.5
+MVA;251006;Lucie Kucerova;12.0;10.0;18.0

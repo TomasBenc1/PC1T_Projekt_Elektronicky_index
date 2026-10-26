@@ -1,3 +1,0 @@
-D:/GitHub/PC1T_Projket_Elektronicky_index/Elekronicky_Index/out/build/x86-debug/CMakeFiles/Elekronicky_Index.dir
-D:/GitHub/PC1T_Projket_Elektronicky_index/Elekronicky_Index/out/build/x86-debug/CMakeFiles/edit_cache.dir
-D:/GitHub/PC1T_Projket_Elektronicky_index/Elekronicky_Index/out/build/x86-debug/CMakeFiles/rebuild_cache.dir

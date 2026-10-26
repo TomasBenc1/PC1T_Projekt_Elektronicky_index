@@ -13,9 +13,10 @@
   },
   "ExpandedNodes": [
     "",
+    "\\Databaze",
     "\\out",
     "\\out\\build"
   ],
-  "SelectedNode": "\\CMakeLists.txt",
+  "SelectedNode": "\\Databaze\\databaze.txt",
   "PreviewInSolutionExplorer": false
 }
