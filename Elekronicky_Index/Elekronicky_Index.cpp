@@ -202,30 +202,213 @@ bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu,StudentZaznam 
 
 }
 
-//tady si s tim Ondro pohraj xdd
-void volbaPredmetu()
+//tady si s tim Ondro pohraj xdd taky že jo Tome xdd
+void volbaPredmetu(Predmet predmety[], int pocetPredmetu)
 { 
+	if (pocetPredmetu == 0)
+	{
+		printf("\nV databazi nejsou zadne predmety.\n");
+		return;
+	}
+
+	int volba = -1;
+	while (volba != 0)
+	{
+		printf("\n--- VOLBA PREDMETU PRO SPRAVU ---\n");
+		for (int i = 0; i < pocetPredmetu; ++i)
+		{
+			printf("%d. [%s] %-30s (Zvolen: %s)\n",
+				i + 1,
+				predmety[i].zkratka,
+				predmety[i].nazev,
+				predmety[i].vybran ? "ANO" : "NE");
+		}
+		printf("0. Potvrdit a navrat do menu\n");
+		printf("Zadejte cislo predmetu pro prepnuti stavu (ANO/NE): ");
+
+		/*if (scanf_s("%d", &volba) != 1)
+		{
+			while (getchar() != '\n'); // Je to prý vymazání při zadané chybě, ale nepoužil bych to asi nevim...
+			continue;
+		}*/
+
+		if (volba > 0 && volba <= pocetPredmetu)
+		{
+			predmety[volba - 1].vybran = !predmety[volba - 1].vybran;
+		}
+		else if (volba != 0)
+		{
+			printf("Neplatne cislo predmetu!\n");
+		}
+	}
+}
+
+void ulozDatabazi(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu)
+{
+	FILE* souborDatabaze = fopen("./Databaze/databaze.txt", "w");
+	if (souborDatabaze == NULL)
+	{
+		printf("\nChyba: Soubor databaze se nepodarilo otevrit pro zapis!\n");
+		return;
+	}
+
+	fprintf(souborDatabaze, "[PREDMETY]\n");
+	for (int i = 0; i < pocetPredmetu; ++i)
+	{
+		fprintf(souborDatabaze, "%s;%s\n", predmety[i].zkratka, predmety[i].nazev);
+	}
+
+	fprintf(souborDatabaze, "\n[BODY]\n");
+	for (int i = 0; i < pocetStudentu; ++i)
+	{
+		fprintf(souborDatabaze, "%s;%d;%s;%.1f;%.1f;%.1f\n",
+			studenti[i].zkratkaPredmetu,
+			studenti[i].id,
+			studenti[i].jmeno,
+			studenti[i].bodyCviceni,
+			studenti[i].bodyTesty,
+			studenti[i].bodyZkouska);
+	}
+
+	fclose(souborDatabaze);
+	printf("\nData byla uspesne ulozena do souboru!\n");
 
 }
 
-void ulozDatabazi()
+void pridatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int& pocetStudentu)
 {
+	if (pocetStudentu >= MAX_STUDENTU)
+	{
+		printf("\nChyba: Kapacita databaze studentu je plna!\n");
+		return;
+	}
 
+	printf("\n--- PRIDAT STUDENTA DO PREDMETU ---\n");
+	printf("Dostupne zvolene predmety:\n");
+	bool asponJeden = false;
+	for (int i = 0; i < pocetPredmetu; ++i)
+	{
+		if (predmety[i].vybran)
+		{
+			printf("- %s (%s)\n", predmety[i].zkratka, predmety[i].nazev);
+			asponJeden = true;
+		}
+	}
+
+	if (!asponJeden)
+	{
+		printf("Nemate zvoleny zadny predmet! Nejprve si zvolte predmety (volba 5).\n");
+		return;
+	}
+
+	StudentZaznam novy;
+	printf("Zadejte zkratku predmetu: ");
+	scanf_s("%9s", novy.zkratkaPredmetu, (unsigned)sizeof(novy.zkratkaPredmetu));
+
+	if (!jePredmetVybran(predmety, pocetPredmetu, novy.zkratkaPredmetu))
+	{
+		printf("Chyba: Tento predmet neexistuje nebo ho nemate zvoleny pro spravu!\n");
+		return;
+	}
+
+	printf("Zadejte ID studenta (cislo): ");
+	scanf_s("%d", &novy.id);
+
+	for (int i = 0; i < pocetStudentu; ++i)  //kontrola
+	{
+		if (studenti[i].id == novy.id && strcmp(studenti[i].zkratkaPredmetu, novy.zkratkaPredmetu) == 0)
+		{
+			printf("Chyba: Student s timto ID je jiz v tomto predmetu zapsan!\n");
+			return;
+		}
+	}
+
+	printf("Zadejte jmeno a prijmeni studenta: ");
+	scanf_s(" %49[^\n]", novy.jmeno, (unsigned)sizeof(novy.jmeno)); //49 protože konečný pole
+
+	novy.bodyCviceni = 0.0f;
+	novy.bodyTesty = 0.0f;
+	novy.bodyZkouska = 0.0f;
+
+	studenti[pocetStudentu++] = novy;
+	printf("Student %s (ID: %d) byl uspesne pridan do predmetu %s.\n", novy.jmeno, novy.id, novy.zkratkaPredmetu);
 }
 
-void pridatStudenta()
+void smazatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int& pocetStudentu)
 {
+	char zkratka[10];
+	int id;
 
+	printf("\n--- SMAZAT STUDENTA Z PREDMETU ---\n");
+	printf("Zadejte zkratku predmetu: ");
+	scanf_s("%9s", zkratka, (unsigned)sizeof(zkratka));
+
+	if (!jePredmetVybran(predmety, pocetPredmetu, zkratka))
+	{
+		printf("Chyba: Tento predmet nemate zvoleny pro spravu!\n");
+		return;
+	}
+
+	printf("Zadejte ID studenta ke smazani: ");
+	scanf_s("%d", &id);
+
+	for (int i = 0; i < pocetStudentu; ++i)
+	{
+		if (studenti[i].id == id && strcmp(studenti[i].zkratkaPredmetu, zkratka) == 0)
+		{
+			// Posunuti ostatnich zaznamu v poli doleva
+			for (int j = i; j < pocetStudentu - 1; ++j)
+			{
+				studenti[j] = studenti[j + 1];
+			}
+			pocetStudentu--;
+			printf("Student s ID %d byl uspesne odebran z predmetu %s.\n", id, zkratka);
+			return;
+		}
+	}
+
+	printf("Chyba: Student s ID %d nebyl v predmetu %s nalezen.\n", id, zkratka);
 }
 
-void smazatStudenta()
+void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu)
 {
+	char zkratka[10];
+	int id;
 
-}
+	printf("\n--- ZADAT / UPRAVIT BODY STUDENTA ---\n");
+	printf("Zadejte zkratku predmetu: ");
+	scanf_s("%9s", zkratka, (unsigned)sizeof(zkratka));
 
-void zadavaniBodu()
-{
+	if (!jePredmetVybran(predmety, pocetPredmetu, zkratka))
+	{
+		printf("Chyba: Tento predmet nemate zvoleny pro spravu!\n");
+		return;
+	}
 
+	printf("Zadejte ID studenta: ");
+	scanf_s("%d", &id);
+
+	for (int i = 0; i < pocetStudentu; ++i)
+	{
+		if (studenti[i].id == id && strcmp(studenti[i].zkratkaPredmetu, zkratka) == 0)
+		{
+			printf("\nStudent: %s (Predmet: %s)\n", studenti[i].jmeno, studenti[i].zkratkaPredmetu);
+			printf("Aktualni body -> Cviceni: %.1f | Testy: %.1f | Zkouska: %.1f\n",
+				studenti[i].bodyCviceni, studenti[i].bodyTesty, studenti[i].bodyZkouska);
+
+			printf("Zadejte nove body za cviceni: ");
+			scanf_s("%f", &studenti[i].bodyCviceni);
+			printf("Zadejte nove body za testy: ");
+			scanf_s("%f", &studenti[i].bodyTesty);
+			printf("Zadejte nove body za zkousku: ");
+			scanf_s("%f", &studenti[i].bodyZkouska);
+
+			float celkem = studenti[i].bodyCviceni + studenti[i].bodyTesty + studenti[i].bodyZkouska;
+			printf("Body byly aktualizovany. Celkem: %.1f b., Znamka: %c\n", celkem, VypocetZnamky((int)celkem));
+			return;
+		}
+	}
+	printf("Chyba: Student s ID %d nebyl v predmetu %s nalezen.\n", id, zkratka);
 }
 
 // je jen pro kontrolu nacteni databaze, vypise vsechny predmety a vsechny studenty s jejich body a znamkou
@@ -328,6 +511,7 @@ int main()
 		{
 		case '1':
 			// zadavaniBodu();
+			zadavaniBodu(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			printf("\n[TODO: zadavaniBodu]\n");
 			break;
 
@@ -337,21 +521,25 @@ int main()
 			break;
 		case '3':
 			// prdaniStudenta();
+			pridatStudenta(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			printf("\n[TODO pridat studenta]\n");
 			break;
 
 		case '4':
 			// smazaniStudenta();
+			smazatStudenta(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			printf("\n[TODO: Smazání studenta]\n");
 			break;
 
 		case '5':
 			//VolbaPredmetu();
+			volbaPredmetu(seznamPredmetu, pocetPredmetu);
 			break;
 
 		case 's':
 		case 'S':
 			// UlozDatabazi();
+			ulozDatabazi(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			printf("\nData uspesne ulozena do souboru!\n");
 			break;
 
