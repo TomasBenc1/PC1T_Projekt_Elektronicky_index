@@ -1,0 +1,23 @@
+# Visual Studio / MSBuild
+.vs/
+*.user
+*.suo
+*.db
+*.opendb
+*.aps
+
+# CMake build složky (standardní výstupy VS a CMake GUI)
+out/
+build/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Testing/
+*.cmake
+!CMakeLists.txt
+
+# Binárky a zkompilované soubory
+*.exe
+*.dll
+*.obj
+*.lib
