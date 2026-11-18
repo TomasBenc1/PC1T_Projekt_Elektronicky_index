@@ -21,10 +21,10 @@ int main()
 
 	StudentZaznam seznamStudentu[MAX_STUDENTU];
 	int pocetStudentu = 0;
-
 	// nacteni databaze
 	nacteniDatabaze(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
-
+	// Nastaveni vybraných předmětů podle povolených předmětů
+	vyberPredmetuPoPrihlaseni(seznamPredmetu,pocetPredmetu);
 
 	while (uzivatelPrihlasen)
 	{
@@ -38,7 +38,6 @@ int main()
 		printf("2. Prehled znamek ve vybranych predmetech \n");
 		printf("3. Pridat studenta do predmetu \n");
 		printf("4. Smazat studenta z predmetu\n");
-		printf("5. Zmenit zvolene predmety \n");
 		printf("s. Ulozit zmeny do databaze (Ukol 5)\n");
 		printf("q. Odhlasit se\n");
 		printf("---------------------------------------------\n");
@@ -50,31 +49,19 @@ int main()
 		switch (volba)
 		{
 		case '1':
-			// zadavaniBodu();
 			zadavaniBodu(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			break;
-
 		case '2':
 			vypisDatabaze(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			break;
 		case '3':
-			// prdaniStudenta();
 			pridatStudenta(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			break;
-
 		case '4':
-			// smazaniStudenta();
 			smazatStudenta(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			break;
-
-		case '5':
-			//VolbaPredmetu();
-			volbaPredmetu(seznamPredmetu, pocetPredmetu);
-			break;
-
 		case 's':
 		case 'S':
-			// UlozDatabazi();
 			ulozDatabazi(seznamPredmetu, pocetPredmetu, seznamStudentu, pocetStudentu);
 			printf("\nData uspesne ulozena do souboru!\n");
 			break;
@@ -86,6 +73,7 @@ int main()
 			{
 				printf("Neplatne prihlaseni, zkuste to znovu.\n");
 			}
+			vyberPredmetuPoPrihlaseni(seznamPredmetu, pocetPredmetu); // Nastavení vybraných předmětů podle povolených předmětů po opětovném přihlášení
 			break;
 		default:
 			printf("\nNeplatna volba, zadejte platny prikaz!\n");

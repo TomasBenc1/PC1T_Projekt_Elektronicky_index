@@ -20,14 +20,20 @@ struct StudentZaznam
 
 inline constexpr int MAX_PREDMETU = 20;
 inline constexpr int MAX_STUDENTU = 100;
+extern char povolenePredmety[MAX_PREDMETU][10];
+extern int pocetPovolenychPredmetu;
 
 extern bool uzivatelPrihlasen;
+
+bool maUzivatelPovoleni(const char* zkratka);
 
 bool Prihlaseni();
 
 char VypocetZnamky(int PocetBodu);
 
 int zobrazeniPredmetu();
+
+bool jePredmetVybran(Predmet predmety[], int pocetPredmetu, const char* zkratka);
 
 bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam seznamStudentu[], int& pocetStudentu);
 
@@ -42,3 +48,5 @@ void smazatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam student
 void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
 
 void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
+
+void vyberPredmetuPoPrihlaseni(Predmet seznamPredmetu[], int pocetPredmetu);

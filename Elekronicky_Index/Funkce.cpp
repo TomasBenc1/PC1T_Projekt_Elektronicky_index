@@ -5,9 +5,24 @@
 
 // Globalni promenne
 bool uzivatelPrihlasen = false;
+char povolenePredmety[MAX_PREDMETU][10];
+int pocetPovolenychPredmetu = 0;
 
 #define MAX_PREDMETU 20
 #define MAX_STUDENTU 100
+
+bool maUzivatelPovoleni(const char* zkratka)
+{
+	for (int i = 0; i < pocetPovolenychPredmetu; ++i)
+	{
+		if (strcmp(povolenePredmety[i], zkratka) == 0)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
 
 bool Prihlaseni()
 {
@@ -17,7 +32,7 @@ bool Prihlaseni()
 	bool overeno = false;
 	char fileUser[50];
 	char filePass[50];
-
+	char pravaUprav[150];
 
 	// Uzivatelsky vstup 
 	printf("*********************************\n");
@@ -35,17 +50,20 @@ bool Prihlaseni()
 	if (souborHesla == NULL)
 	{
 		printf("Soubor se nepodarilo otevrit\n");
-		return -1;
+		return false;
 	}
 
-	char radek[100];
+	char radek[200];
 	while (fgets(radek, sizeof(radek), souborHesla) != NULL)
 	{
 		radek[strcspn(radek, "\n")] = 0; // Odstraneni konce radku
 
-		if (sscanf_s(radek, "%49[^;];%49s",
+		if (sscanf_s(radek, "%49[^;];%49[^;];%149[^\n]",
 			fileUser, (unsigned)sizeof(fileUser),
-			filePass, (unsigned)sizeof(filePass)) == 2)
+			filePass, (unsigned)sizeof(filePass),
+			pravaUprav, (unsigned)sizeof(pravaUprav)) == 3)
+			// nacte napriklad  fileUser = " filePass =  a pravaUprav = "premet1;predmet2;premet3"
+
 		{
 			// 4. a 5. Krok: Postupné porovnání
 			bool jmenoOvereno = (strcmp(UserName, fileUser) == 0);
@@ -53,6 +71,23 @@ bool Prihlaseni()
 
 			if (jmenoOvereno && hesloOvereno)
 			{
+				pocetPovolenychPredmetu = 0;
+
+				char* kontext = nullptr;
+				char* zkratka = strtok_s(pravaUprav, ";", &kontext);
+
+				while (zkratka != nullptr &&
+					pocetPovolenychPredmetu < MAX_PREDMETU)
+				{
+					strcpy_s(
+						povolenePredmety[pocetPovolenychPredmetu],
+						sizeof(povolenePredmety[pocetPovolenychPredmetu]),
+						zkratka);
+
+					pocetPovolenychPredmetu++;
+					zkratka = strtok_s(nullptr, ";", &kontext);
+				}
+				
 				overeno = true;
 				uzivatelPrihlasen = true;
 
@@ -60,6 +95,7 @@ bool Prihlaseni()
 				printf("\n=============================\n");
 				printf("   Uspesne prihlaseni!\n");
 				printf("=============================\n");
+			
 				break; // ukonceni cyklu, pokud je uzivatel overen				
 			}
 		}
@@ -112,6 +148,36 @@ int zobrazeniPredmetu()
 	return 0;
 }
 
+bool jePredmetVybran(Predmet predmety[], int pocetPredmetu, const char* zkratka)
+{
+	// Kontrola, zda předmět existuje a je vybraný
+	for (int i = 0; i < pocetPredmetu; ++i)
+	{
+		if (strcmp(predmety[i].zkratka, zkratka) == 0)
+		{
+			if (!predmety[i].vybran)
+			{
+				return false;
+			}
+
+			break;
+		}
+
+		// Pokud se předmět nenašel, funkce vrátí false níže
+	}
+
+	// Kontrola oprávnění přihlášeného uživatele
+	for (int i = 0; i < pocetPovolenychPredmetu; ++i)
+	{
+		if (strcmp(povolenePredmety[i], zkratka) == 0)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam seznamStudentu[], int& pocetStudentu)
 {
 	// nacteni souboru s predmety
@@ -153,7 +219,7 @@ bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam
 			Predmet p;
 			p.vybran = false;
 
-			if (sscanf_s(radek, "%19[^;];%79[^\n]",
+			if (sscanf_s(radek, "%9[^;];%49[^\n]",
 				p.zkratka, (unsigned)sizeof(p.zkratka),
 				p.nazev, (unsigned)sizeof(p.nazev)) == 2)
 			{
@@ -164,7 +230,7 @@ bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam
 		{
 			StudentZaznam s;
 
-			if (sscanf_s(radek, "%19[^;];%d;%49[^;];%f;%f;%f",
+			if (sscanf_s(radek, "%9[^;];%d;%49[^;];%f;%f;%f",
 				s.zkratkaPredmetu, (unsigned)sizeof(s.zkratkaPredmetu),
 				&s.id,
 				s.jmeno, (unsigned)sizeof(s.jmeno),
@@ -185,40 +251,53 @@ bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam
 
 void volbaPredmetu(Predmet predmety[], int pocetPredmetu)
 {
-	if (pocetPredmetu == 0)
-	{
-		printf("\nV databazi nejsou zadne predmety.\n");
-		return;
-	}
-
 	int volba = -1;
+
 	while (volba != 0)
 	{
-		printf("\n--- VOLBA PREDMETU PRO SPRAVU ---\n");
+		int zobrazeneIndexy[MAX_PREDMETU];
+		int pocetZobrazenych = 0;
+
+		printf("\n--- VYBER PREDMETU PRO SPRAVU ---\n");
+
 		for (int i = 0; i < pocetPredmetu; ++i)
 		{
-			printf("%d. [%s] %-30s (Zvolen: %s)\n",
-				i + 1,
-				predmety[i].zkratka,
-				predmety[i].nazev,
-				predmety[i].vybran ? "ANO" : "NE");
+			if (maUzivatelPovoleni(predmety[i].zkratka))
+			{
+				zobrazeneIndexy[pocetZobrazenych] = i;
+
+				printf("%d. [%s] %-30s (Zvolen: %s)\n",
+					pocetZobrazenych + 1,
+					predmety[i].zkratka,
+					predmety[i].nazev,
+					predmety[i].vybran ? "ANO" : "NE");
+
+				pocetZobrazenych++;
+			}
 		}
-		printf("0. Potvrdit a navrat do menu\n");
-		printf("Zadejte cislo predmetu pro prepnuti stavu (ANO/NE): ");
+
+		printf("0. Potvrdit vyber a pokracovat\n");
+		printf("Vase volba: ");
 
 		if (scanf_s("%d", &volba) != 1)
 		{
-			while (getchar() != '\n'); // Je to prý vymazání při zadané chybě
+			while (getchar() != '\n')
+			{
+			}
+
+			volba = -1;
 			continue;
 		}
 
-		if (volba > 0 && volba <= pocetPredmetu)
+		if (volba > 0 && volba <= pocetZobrazenych)
 		{
-			predmety[volba - 1].vybran = !predmety[volba - 1].vybran;
+			int indexPredmetu = zobrazeneIndexy[volba - 1];
+			predmety[indexPredmetu].vybran =
+				!predmety[indexPredmetu].vybran;
 		}
 		else if (volba != 0)
 		{
-			printf("Neplatne cislo predmetu!\n");
+			printf("Neplatna volba.\n");
 		}
 	}
 }
@@ -285,13 +364,13 @@ void pridatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam student
 	printf("Zadejte zkratku predmetu: ");
 	scanf_s("%9s", novy.zkratkaPredmetu, (unsigned)sizeof(novy.zkratkaPredmetu));
 
-	/*
+	
 	if (!jePredmetVybran(predmety, pocetPredmetu, novy.zkratkaPredmetu))
 	{
 		printf("Chyba: Tento predmet neexistuje nebo ho nemate zvoleny pro spravu!\n");
 		return;
 	}
-	*/
+	
 
 	printf("Zadejte ID studenta (cislo): ");
 	scanf_s("%d", &novy.id);
@@ -325,13 +404,13 @@ void smazatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam student
 	printf("Zadejte zkratku predmetu: ");
 	scanf_s("%9s", zkratka, (unsigned)sizeof(zkratka));
 
-	/*
+	
 	if (!jePredmetVybran(predmety, pocetPredmetu, zkratka))
 	{
 		printf("Chyba: Tento predmet nemate zvoleny pro spravu!\n");
 		return;
 	}
-	*/
+	
 
 	printf("Zadejte ID studenta ke smazani: ");
 	scanf_s("%d", &id);
@@ -363,13 +442,13 @@ void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[
 	printf("Zadejte zkratku predmetu: ");
 	scanf_s("%9s", zkratka, (unsigned)sizeof(zkratka));
 
-	/*
+	
 	if (!jePredmetVybran(predmety, pocetPredmetu, zkratka))
 	{
 		printf("Chyba: Tento predmet nemate zvoleny pro spravu!\n");
 		return;
 	}
-	*/
+	
 	printf("Zadejte ID studenta: ");
 	scanf_s("%d", &id);
 
@@ -449,4 +528,34 @@ void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti
 		}
 	}
 	printf("================================================================================\n\n");
+}
+
+void vyberPredmetuPoPrihlaseni(Predmet seznamPredmetu[], int pocetPredmetu)
+{
+	for (int i = 0; i < pocetPredmetu; ++i)
+	{
+		seznamPredmetu[i].vybran =
+			maUzivatelPovoleni(seznamPredmetu[i].zkratka);
+	}
+
+	printf("\nVase ulozene predmety:\n");
+
+	for (int i = 0; i < pocetPredmetu; ++i)
+	{
+		if (seznamPredmetu[i].vybran)
+		{
+			printf("- %s (%s)\n",
+				seznamPredmetu[i].zkratka,
+				seznamPredmetu[i].nazev);
+		}
+	}
+
+	char zmenitPredmety;
+	printf("\nChcete vyber predmetu zmenit? (a/n): ");
+	scanf_s(" %c", &zmenitPredmety, 1);
+
+	if (zmenitPredmety == 'a' || zmenitPredmety == 'A')
+	{
+		volbaPredmetu(seznamPredmetu, pocetPredmetu);
+	}
 }
