@@ -12,7 +12,7 @@ endif()
 project ("Elekronicky_Index")
 
 # Přidejte zdrojový kód ke spustitelnému souboru tohoto projektu.
-add_executable (Elekronicky_Index "Elekronicky_Index.cpp" "Elekronicky_Index.h")
+add_executable (Elekronicky_Index "Elekronicky_Index.cpp" "Elekronicky_Index.h" "Funkce.cpp" "Funkce.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET Elekronicky_Index PROPERTY CXX_STANDARD 20)

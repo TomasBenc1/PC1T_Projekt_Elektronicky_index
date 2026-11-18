@@ -1,0 +1,44 @@
+#pragma once
+
+//structura pro uchovani informaci o predmetu
+struct Predmet
+{
+	char zkratka[10];
+	char nazev[50];
+	bool vybran;
+};
+
+struct StudentZaznam
+{
+	char zkratkaPredmetu[10];
+	int id;
+	char jmeno[50];
+	float bodyCviceni;
+	float bodyTesty;
+	float bodyZkouska;
+};
+
+inline constexpr int MAX_PREDMETU = 20;
+inline constexpr int MAX_STUDENTU = 100;
+
+extern bool uzivatelPrihlasen;
+
+bool Prihlaseni();
+
+char VypocetZnamky(int PocetBodu);
+
+int zobrazeniPredmetu();
+
+bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam seznamStudentu[], int& pocetStudentu);
+
+void volbaPredmetu(Predmet predmety[], int pocetPredmetu);
+
+void ulozDatabazi(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
+
+void pridatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int& pocetStudentu);
+
+void smazatStudenta(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int& pocetStudentu);
+
+void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
+
+void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
