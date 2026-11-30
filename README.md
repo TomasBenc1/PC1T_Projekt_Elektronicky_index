@@ -15,10 +15,14 @@ Konzolová aplikace v jazyce C++ pro správu studijních výsledků, přehled p�
 `CMakeLists.txt` – konfigurace sestavení projektu přes CMake
 
 ## Jak projekt spustit
-1. Stačí stáhnout složku index a v `index/src/build/x64/` spustit `Elekronicky_Index.exe`
-Nebo
+
+### Varianta A: Spuštění již sestavené aplikace (nejrychlejší)
+1. Stáhněte celou složku `index` z github repo.
+2. Přejděte do složky `index/src/build/x64/` a spusťte soubor `Elekronicky_Index.exe`.
+
+### Varianta B: Vlastní sestavení ze zdrojových kódů
 1. Naklonujte repozitář nebo stáhněte zdrojové kódy do kořenové složky `index`.
 2. Vytvořte potřebnou adresářovou strukturu pro sestavení: uvnitř složky `index/src` vytvořte složku `build` a v ní podsložku `x64` (výsledná cesta `index/src/build/x64/`).
 3. Sestavte projekt přes CMake (ve Visual Studiu nebo přes terminál ze složky `index/src` příkazy `cmake -B build/x64` a `cmake --build build/x64`) a umístěte výsledný soubor `Elekronicky_Index.exe` přímo do složky `index/src/build/x64/`.
-4. V kořenové složce `index/` zkopírujte z repozitáře složku `databaze_testing` i s jejím obsahem(`databaze.txt`, `topsecret.txt`).
+4. V kořenové složce `index/` mějte připravenou složku `Databaze_testovani` i s jejím obsahem (`databaze.txt`, `topsecret.txt`).
 5. Přejděte do složky `index/src/build/x64/` a spusťte `Elekronicky_Index.exe` přímo z této složky.
