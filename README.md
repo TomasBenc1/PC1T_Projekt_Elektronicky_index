@@ -15,7 +15,8 @@ Konzolová aplikace v jazyce C++ pro správu studijních výsledků, přehled p�
 `CMakeLists.txt` – konfigurace sestavení projektu přes CMake
 
 ## Jak projekt spustit
-
+1. Stačí stáhnout složku index a v `index/src/build/x64/` spustit `Elekronicky_Index.exe`
+Nebo
 1. Naklonujte repozitář nebo stáhněte zdrojové kódy do kořenové složky `index`.
 2. Vytvořte potřebnou adresářovou strukturu pro sestavení: uvnitř složky `index/src` vytvořte složku `build` a v ní podsložku `x64` (výsledná cesta `index/src/build/x64/`).
 3. Sestavte projekt přes CMake (ve Visual Studiu nebo přes terminál ze složky `index/src` příkazy `cmake -B build/x64` a `cmake --build build/x64`) a umístěte výsledný soubor `Elekronicky_Index.exe` přímo do složky `index/src/build/x64/`.
