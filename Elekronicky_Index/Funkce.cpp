@@ -7,6 +7,8 @@
 bool uzivatelPrihlasen = false;
 char povolenePredmety[MAX_PREDMETU][10];
 int pocetPovolenychPredmetu = 0;
+char aktualniUzivatel[50] = "";
+
 
 #define MAX_PREDMETU 20
 #define MAX_STUDENTU 100
@@ -46,7 +48,7 @@ bool Prihlaseni()
 	// nacteni souboru s predmety
 	FILE* souborHesla;
 
-	souborHesla = fopen("./Databaze/topsecret.txt", "r");
+	souborHesla = fopen("../../../Databaze_testovani/topsecret.txt", "r");
 	if (souborHesla == NULL)
 	{
 		printf("Soubor se nepodarilo otevrit\n");
@@ -88,9 +90,11 @@ bool Prihlaseni()
 					zkratka = strtok_s(nullptr, ";", &kontext);
 				}
 				
+				strcpy_s(aktualniUzivatel, sizeof(aktualniUzivatel), UserName);
+
 				overeno = true;
 				uzivatelPrihlasen = true;
-
+				
 				// UI
 				printf("\n=============================\n");
 				printf("   Uspesne prihlaseni!\n");
@@ -130,7 +134,7 @@ int zobrazeniPredmetu()
 	// nacteni souboru s predmety
 	FILE* souborPredmety;
 
-	souborPredmety = fopen("./Databaze/Predmety.txt", "r");
+	souborPredmety = fopen("../../../Databaze_testovani/databaze.txt", "r");
 	if (souborPredmety == NULL)
 	{
 		printf("Soubor se nepodarilo otevrit\n");
@@ -153,28 +157,12 @@ bool jePredmetVybran(Predmet predmety[], int pocetPredmetu, const char* zkratka)
 	// Kontrola, zda předmět existuje a je vybraný
 	for (int i = 0; i < pocetPredmetu; ++i)
 	{
-		if (strcmp(predmety[i].zkratka, zkratka) == 0)
-		{
-			if (!predmety[i].vybran)
+			if (strcmp(predmety[i].zkratka, zkratka) == 0)
 			{
-				return false;
+				return predmety[i].vybran;
 			}
-
-			break;
-		}
-
 		// Pokud se předmět nenašel, funkce vrátí false níže
 	}
-
-	// Kontrola oprávnění přihlášeného uživatele
-	for (int i = 0; i < pocetPovolenychPredmetu; ++i)
-	{
-		if (strcmp(povolenePredmety[i], zkratka) == 0)
-		{
-			return true;
-		}
-	}
-
 	return false;
 }
 
@@ -182,7 +170,7 @@ bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam
 {
 	// nacteni souboru s predmety
 	FILE* souborDatabaze;
-	souborDatabaze = fopen("./Databaze/databaze.txt", "r");
+	souborDatabaze = fopen("../../../Databaze_testovani/databaze.txt", "r");
 	if (souborDatabaze == NULL)
 	{
 		printf("Soubor se nepodarilo otevrit\n");
@@ -262,18 +250,16 @@ void volbaPredmetu(Predmet predmety[], int pocetPredmetu)
 
 		for (int i = 0; i < pocetPredmetu; ++i)
 		{
-			if (maUzivatelPovoleni(predmety[i].zkratka))
-			{
-				zobrazeneIndexy[pocetZobrazenych] = i;
+			
+			zobrazeneIndexy[pocetZobrazenych] = i;
 
-				printf("%d. [%s] %-30s (Zvolen: %s)\n",
-					pocetZobrazenych + 1,
-					predmety[i].zkratka,
-					predmety[i].nazev,
-					predmety[i].vybran ? "ANO" : "NE");
+			printf("%d. [%s] %-30s (Zvolen: %s)\n",
+				pocetZobrazenych + 1,
+				predmety[i].zkratka,
+				predmety[i].nazev,
+				predmety[i].vybran ? "ANO" : "NE");
 
-				pocetZobrazenych++;
-			}
+			pocetZobrazenych++;
 		}
 
 		printf("0. Potvrdit vyber a pokracovat\n");
@@ -304,7 +290,7 @@ void volbaPredmetu(Predmet predmety[], int pocetPredmetu)
 
 void ulozDatabazi(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu)
 {
-	FILE* souborDatabaze = fopen("./Databaze/databaze.txt", "w");
+	FILE* souborDatabaze = fopen("../../../Databaze_testovani/databaze.txt", "w");
 	if (souborDatabaze == NULL)
 	{
 		printf("\nChyba: Soubor databaze se nepodarilo otevrit pro zapis!\n");
@@ -476,7 +462,6 @@ void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[
 }
 
 // je jen pro kontrolu nacteni databaze, vypise vsechny predmety a vsechny studenty s jejich body a znamkou
-// potom se to musi zmenit tak ze se budou vypisovat jen studenti z vybranych predmetu a jejich body a znamky
 void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu)
 {
 	printf("\n================================================================================\n");
@@ -484,7 +469,7 @@ void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti
 	printf("================================================================================\n");
 
 	
-
+	// nacteni predmetu
 	printf("\n--- NACTENE PREDMETY (%d) ---\n", pocetPredmetu);
 	if (pocetPredmetu == 0)
 	{
@@ -542,12 +527,11 @@ void vyberPredmetuPoPrihlaseni(Predmet seznamPredmetu[], int pocetPredmetu)
 
 	for (int i = 0; i < pocetPredmetu; ++i)
 	{
-		if (seznamPredmetu[i].vybran)
-		{
-			printf("- %s (%s)\n",
-				seznamPredmetu[i].zkratka,
-				seznamPredmetu[i].nazev);
-		}
+		printf("%d. [%s] %-30s (Zvolen: %s)\n",
+			i + 1,
+			seznamPredmetu[i].zkratka,
+			seznamPredmetu[i].nazev,
+			seznamPredmetu[i].vybran ? "ANO" : "NE");
 	}
 
 	char zmenitPredmety;
@@ -556,6 +540,88 @@ void vyberPredmetuPoPrihlaseni(Predmet seznamPredmetu[], int pocetPredmetu)
 
 	if (zmenitPredmety == 'a' || zmenitPredmety == 'A')
 	{
+		// vybrani predmetu pro spravu
 		volbaPredmetu(seznamPredmetu, pocetPredmetu);
+
+		//ulozeni zmen do databaze (nove povoleni)
+		ulozVybranePredmety(seznamPredmetu, pocetPredmetu);
 	}
+}
+
+void ulozVybranePredmety(const Predmet predmety[], int pocetPredmetu)
+{
+	const char* cesta =
+		"../../../Databaze_testovani/topsecret.txt";
+
+	FILE* vstup = fopen(cesta, "r");
+	FILE* vystup = fopen(
+		"../../../Databaze_testovani/topsecret_tmp.txt",
+		"w");
+
+	if (vstup == nullptr || vystup == nullptr)
+	{
+		printf("Vyber predmetu se nepodarilo ulozit.\n");
+
+		if (vstup != nullptr)
+		{
+			fclose(vstup);
+		}
+
+		if (vystup != nullptr)
+		{
+			fclose(vystup);
+		}
+
+		return;
+	}
+
+	char radek[200];
+	char uzivatel[50];
+	char heslo[50];
+	char starePredmety[150];
+
+	while (fgets(radek, sizeof(radek), vstup) != nullptr)
+	{
+		int pocet = sscanf_s(
+			radek,
+			"%49[^;];%49[^;];%149[^\n]",
+			uzivatel,
+			(unsigned)sizeof(uzivatel),
+			heslo,
+			(unsigned)sizeof(heslo),
+			starePredmety,
+			(unsigned)sizeof(starePredmety));
+
+		if (pocet >= 2 &&
+			strcmp(uzivatel, aktualniUzivatel) == 0)
+		{
+			fprintf(vystup, "%s;%s", uzivatel, heslo);
+
+			for (int i = 0; i < pocetPredmetu; ++i)
+			{
+				if (predmety[i].vybran)
+				{
+					fprintf(vystup, ";%s",
+						predmety[i].zkratka);
+				}
+			}
+
+			fprintf(vystup, "\n");
+		}
+		else
+		{
+			fputs(radek, vystup);
+		}
+	}
+
+	fclose(vstup);
+	fclose(vystup);
+
+	remove(cesta);
+
+	rename(
+		"../../../Databaze_testovani/topsecret_tmp.txt",
+		cesta);
+
+	printf("Vybrane predmety byly ulozeny.\n");
 }

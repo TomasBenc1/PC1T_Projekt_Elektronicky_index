@@ -22,6 +22,7 @@ inline constexpr int MAX_PREDMETU = 20;
 inline constexpr int MAX_STUDENTU = 100;
 extern char povolenePredmety[MAX_PREDMETU][10];
 extern int pocetPovolenychPredmetu;
+extern char aktualniUzivatel[50];
 
 extern bool uzivatelPrihlasen;
 
@@ -50,3 +51,5 @@ void zadavaniBodu(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[
 void vypisDatabaze(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
 
 void vyberPredmetuPoPrihlaseni(Predmet seznamPredmetu[], int pocetPredmetu);
+
+void ulozVybranePredmety(const Predmet predmety[], int pocetPredmetu);
