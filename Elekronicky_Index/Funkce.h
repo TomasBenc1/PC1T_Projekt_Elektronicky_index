@@ -3,14 +3,15 @@
 //structura pro uchovani informaci o predmetu
 struct Predmet
 {
-	char zkratka[10];
-	char nazev[50];
-	bool vybran;
+	char zkratka[10]; // textový řetězec pro zkratku předmětu
+	char nazev[50]; // textový řetězec pro název předmětu
+	bool vybran; // boolean hodnota, která určuje, zda je předmět vybraný pro správu
 };
 
+// struktura pro uchovani informaci o studentovi
 struct StudentZaznam
 {
-	char zkratkaPredmetu[10];
+	char zkratkaPredmetu[10]; 
 	int id;
 	char jmeno[50];
 	float bodyCviceni;
@@ -38,6 +39,7 @@ bool jePredmetVybran(Predmet predmety[], int pocetPredmetu, const char* zkratka)
 
 bool nacteniDatabaze(Predmet seznamPredmetu[], int& pocetPredmetu, StudentZaznam seznamStudentu[], int& pocetStudentu);
 
+// Funkce pro volbu předmětů, které chce uživatel spravovat
 void volbaPredmetu(Predmet predmety[], int pocetPredmetu);
 
 void ulozDatabazi(Predmet predmety[], int pocetPredmetu, StudentZaznam studenti[], int pocetStudentu);
