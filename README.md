@@ -15,7 +15,7 @@ Konzolová aplikace v jazyce C++ pro správu studijních výsledků, přehled p�
 `CMakeLists.txt` – konfigurace sestavení projektu přes CMake
 
 ## Jak projekt spustit
-
+Hesla jsou uložena v topsecret.txt
 ### Varianta A: Spuštění již sestavené aplikace (nejrychlejší)
 1. Stáhněte celou složku `index` z github repo.
 2. Přejděte do složky `index/src/build/x64/` a spusťte soubor `Elekronicky_Index.exe`.
