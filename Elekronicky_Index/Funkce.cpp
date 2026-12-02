@@ -686,3 +686,4 @@ void ulozVybranePredmety(const Predmet predmety[], int pocetPredmetu)
 
 	printf("Vybrane predmety byly ulozeny.\n");
 }
+
